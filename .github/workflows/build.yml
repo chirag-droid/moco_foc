@@ -1,0 +1,42 @@
+name: firmware
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM GCC toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '13.2.Rel1'
+
+      - name: Configure
+        run: >
+          cmake -B build
+          -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Size report
+        run: arm-none-eabi-size build/moco_sc1_foc.elf
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moco_sc1_foc-${{ github.sha }}
+          path: |
+            build/moco_sc1_foc.elf
+            build/moco_sc1_foc.bin
+            build/moco_sc1_foc.hex
+            build/moco_sc1_foc.map
+          if-no-files-found: error
+          retention-days: 90
