@@ -12,7 +12,8 @@ Pinout is **definitive**, extracted from `MOCO_SC1.kicad_sch` by netlist analysi
 | `board_moco_sc1.h` | All hardware constants, definitive pin map, errata E1–E4, driver registers | MC-01 Table 1, App. A |
 | `foc_math.h` | Clarke/Park/iPark, PI + clamping anti-windup, min-max SVPWM, circle limiter | §3, §6, §7.2 |
 | `periph.c/.h` | 170 MHz clocks, GPIO, OPAMP1–3, TIM1 center-aligned + dead-time + TRGO2, ADC1/2 injected, CORDIC, SPI1, I2C2, USART1, SysTick | §4, §5, §9, App. A |
-| `ma702.c/.h` | MA702 angle read; STSPIN32G4 I2C register access + init (VCC→12 V) | §5.1, HWREF §2 |
+| `ma702.c/.h` | MA702 angle read (SPI1) | §5.1 |
+| `stspin32g4.c/.h` | STSPIN32G4 I2C register access + init (unlock→VCC=12 V→lock) | §5.1, HWREF §2 |
 | `foc_core.c/.h` | 25 kHz FOC ISR, state machine IDLE→CAL→ALIGN→RUN→FAULT, offset cal, alignment, delay comp, speed loop, protections | §5.2, §7–§9, §11 |
 | `main.c` | Safety-ordered bring-up per §11, driver fault polling, heartbeat | §11 |
 
@@ -56,8 +57,10 @@ elf/bin/hex/map as a workflow artifact (90-day retention). PWM default is
 
 1. Bench supply, 0.5 A current limit, motor disconnected (MC-01 §11).
 2. Verify against DS13711: the STSPIN32G4 register addresses/bit values in
-   `board_moco_sc1.h` (POWMNG/LOGIC/READY/NFAULT — marked in code) and the
-   NFAULT polarity check in `drv_fault()`.
+   `board_moco_sc1.h` (POWMNG/LOGIC/READY/NFAULT/LOCK — marked in code) and the
+   NFAULT polarity check in `drv_fault()`. POWMNG/LOGIC/STBY/RESET are
+   write-protected: `drv_init()` must unlock via `DRV_REG_LOCK` before writing
+   them and re-lock after, or VCC silently stays at its 10 V POR default.
 3. Verify RM0440 values marked in `periph.c`: TIM1 `MMS2=0b0111` (OC4REF→TRGO2)
    and ADC `JEXTSEL=8` (TIM1_TRGO2).
 4. Confirm phase order OUT1/2/3 ↔ J6/J7/J8 during open-loop test (§11.6).

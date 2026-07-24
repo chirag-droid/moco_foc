@@ -17,6 +17,7 @@
 #include "board_moco_sc1.h"
 #include "periph.h"
 #include "ma702.h"
+#include "stspin32g4.h"
 #include "foc_core.h"
 #include "cli.h"
 #include <string.h>

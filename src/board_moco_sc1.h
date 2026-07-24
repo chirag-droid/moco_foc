@@ -128,19 +128,26 @@
 /*      comparator threshold.                                              */
 
 /* ------------------------------------------------------------------ *
- *  STSPIN32G4 gate driver (I2C2, slave 0x47)  — verify vs DS13711
+ *  STSPIN32G4 gate driver (I2C2, slave 0x47)  — register map per DS13711
  * ------------------------------------------------------------------ */
 #define DRV_I2C_ADDR7           (0x47U)
-#define DRV_REG_POWMNG          (0x01U)
-#define DRV_REG_LOGIC           (0x02U)
+#define DRV_REG_POWMNG          (0x01U)   /* protected — see DRV_REG_LOCK */
+#define DRV_REG_LOGIC           (0x02U)   /* protected — see DRV_REG_LOCK */
 #define DRV_REG_READY           (0x07U)
 #define DRV_REG_NFAULT          (0x08U)
 #define DRV_REG_CLEAR           (0x09U)
-#define DRV_REG_RESET           (0x0AU)
-#define DRV_REG_STBY            (0x0BU)
+#define DRV_REG_STBY            (0x0AU)   /* protected — see DRV_REG_LOCK */
+#define DRV_REG_LOCK            (0x0BU)   /* was missing: POWMNG/LOGIC/STBY/
+                                              RESET are write-protected and
+                                              silently ignore writes until
+                                              this is unlocked first        */
+#define DRV_REG_RESET           (0x0CU)   /* protected — see DRV_REG_LOCK */
 #define DRV_POWMNG_VCC_8V       (0x00U)
-#define DRV_POWMNG_VCC_10V      (0x01U)
+#define DRV_POWMNG_VCC_10V      (0x01U)   /* POR default -> what you measure
+                                              if POWMNG writes are ignored  */
 #define DRV_POWMNG_VCC_12V      (0x02U)    /* target for STL110N10F7      */
 #define DRV_POWMNG_VCC_15V      (0x03U)
+#define DRV_LOCK_UNLOCK         (0xF0U)   /* NLOCK=0xF, LOCK=0x0: unlock   */
+#define DRV_LOCK_LOCK           (0x00U)   /* NLOCK=LOCK=0x0: re-lock       */
 
 #endif /* BOARD_MOCO_SC1_H */

@@ -3,7 +3,7 @@ project(moco_sc1_foc C)
 set(CMAKE_C_STANDARD 11)
 
 add_executable(moco_sc1_foc.elf
-  src/main.c src/periph.c src/foc_core.c src/ma702.c src/cli.c
+  src/main.c src/periph.c src/foc_core.c src/ma702.c src/stspin32g4.c src/cli.c
   src/startup_stm32g431.c
 )
 target_include_directories(moco_sc1_foc.elf PRIVATE src cmsis)
